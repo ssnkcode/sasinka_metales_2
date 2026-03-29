@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>CMS - Administrar Productos | Sasinka Metales</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #f0f0f0;
+            padding: 20px;
+        }
+        body.light-mode {
+            background: #f5f5f5;
+            color: #333;
+        }
+        .container-custom {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: #2d2d2d;
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ad2020;
+        }
+        body.light-mode .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 { color: #ad2020; margin-bottom: 5px; font-size: 1.8rem; }
+        .card-dashboard {
+            background: #2d2d2d;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #3d3d3d;
+        }
+        body.light-mode .card-dashboard {
+            background: white;
+            border-color: #ddd;
+        }
+        .card-dashboard h3 {
+            color: #ad2020;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ad2020;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #ddd; }
+        body.light-mode .form-group label { color: #555; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ad2020;
+            background: #1a1a1a;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+        body.light-mode .form-group input,
+        body.light-mode .form-group textarea,
+        body.light-mode .form-group select {
+            background: white;
+            color: #333;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ad2020, #cc4444);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: #dc3545;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-warning {
+            background: #ffc107;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #333;
+            cursor: pointer;
+        }
+        .table-responsive { overflow-x: auto; }
+        .table-custom { width: 100%; border-collapse: collapse; }
+        .table-custom th, .table-custom td { padding: 12px; text-align: left; border-bottom: 1px solid #3d3d3d; }
+        body.light-mode .table-custom th, body.light-mode .table-custom td { border-color: #ddd; }
+        .table-custom th { background: #ad2020; color: white; }
+        .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #2d2d2d;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #ad2020;
+        }
+        body.light-mode .modal-content { background: white; }
+        .close-modal { float: right; font-size: 24px; cursor: pointer; color: #ad2020; }
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1100;
+            animation: fadeInOut 3s ease;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+        @media (max-width: 768px) {
+            .action-buttons { flex-direction: column; }
+            .table-custom th, .table-custom td { padding: 8px; font-size: 0.8rem; }
+        }
+        .img-preview {
+            height: 50px;
+            width: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #3d3d3d;
+        }
+    </style>
+</head>
+<body>
+<div class="container-custom">
+    <div class="header">
+        <h1><i class="fas fa-cogs"></i> CMS - Administración de Productos</h1>
+        <p>Gestiona los productos que se muestran en la página principal (agregar, editar, eliminar)</p>
+        <div class="mt-2">
+            <button class="btn-primary" onclick="window.location.href='../index.html'"><i class="fas fa-arrow-left"></i> Volver al sitio</button>
+            <button class="btn-primary" onclick="exportarProductos()" style="background: #28a745;"><i class="fas fa-download"></i> Exportar</button>
+            <button class="btn-primary" onclick="importarProductos()" style="background: #17a2b8;"><i class="fas fa-upload"></i> Importar</button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <div style="background: #1a1a1a; border-radius: 12px; padding: 12px 20px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <button class="btn-primary" onclick="window.location.href='cms.html'" style="margin: 0; padding: 8px 20px; background: #ad2020;"><i class="fas fa-cogs"></i> CMS</button>
+            <button class="btn-primary" onclick="window.location.href='../admin_bot/admin_bot.html'" style="margin: 0; padding: 8px 20px;"><i class="fas fa-robot"></i> Admin. BOT</button>
+            <button class="btn-danger" onclick="cerrarSesion()" style="margin: 0; padding: 8px 20px; background: #dc3545;"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <div class="card-dashboard">
+        <h3><i class="fas fa-plus-circle"></i> Agregar Nuevo Producto</h3>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>Nombre del producto</label>
+                    <input type="text" id="nuevoNombre" placeholder="Ej: Aluminio">
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>URL de la imagen (ruta relativa)</label>
+                    <input type="text" id="nuevaImagen" placeholder="Ej: ../images/aluminio.jpg">
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select id="nuevaCategoria">
+                        <option value="Ferroso">Ferroso</option>
+                        <option value="No Ferroso">No Ferroso</option>
+                        <option value="Maquinas">Maquinas</option>
+                        <option value="Plastico">Plastico</option>
+                        <option value="Vidrio">Vidrio</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <button class="btn-primary" onclick="agregarProducto()"><i class="fas fa-save"></i> Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-dashboard">
+        <h3><i class="fas fa-list"></i> Lista de Productos</h3>
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr><th>ID</th><th>Nombre</th><th>Imagen</th><th>Categoría</th><th>Acciones</th>+
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            �
+        </div>
+    </div>
+
+    <div class="card-dashboard">
+        <h3><i class="fas fa-image"></i> Configuración del Logo</h3>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label>URL del Logo (ruta relativa)</label>
+                    <input type="text" id="logoUrl" placeholder="Ej: cms/images/logo.png o ../images/logo.png">
+                    <small class="text-muted" style="display: block; margin-top: 5px; color: #aaa;">Vista previa: <img id="logoPreview" src="" style="height: 40px; margin-left: 10px; vertical-align: middle;"></small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <button class="btn-primary" onclick="guardarLogo()" style="margin-top: 28px;"><i class="fas fa-save"></i> Guardar Logo</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal edición -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="cerrarModal()">&times;</span>
+        <h3 style="color:#ad2020">Editar Producto</h3>
+        <input type="hidden" id="editId">
+        <div class="form-group"><label>Nombre</label><input type="text" id="editNombre"></div>
+        <div class="form-group"><label>Imagen URL</label><input type="text" id="editImagen"></div>
+        <div class="form-group"><label>Categoría</label><select id="editCategoria"></select></div>
+        <button class="btn-primary" onclick="guardarEdicion()">Guardar cambios</button>
+    </div>
+</div>
+
+<script>
+    let productos = [];
+
+    // MAPA DE RUTAS CORRECTAS (LAS QUE YA PROBAMOS QUE FUNCIONAN)
+    function getRutaImagen(nombre) {
+            const rutas = {
+                "Aluminio": "images/aluminio.jpg",
+                "Acero Inoxidable": "images/aceroinoxidable.jpg",
+                "Cobre": "images/cobre.jpg",
+                "Plomo": "images/plomo.jpg",
+                "Cables": "images/cables.jpg",
+                "Caños": "images/canos.jpg",
+                "Chatarra": "images/chatarra.jpg",
+                "Máquinas": "images/maquinas.jpg",
+                "Hierro": "images/hierro.jpg",
+                "Cartón": "images/carton.jpg",
+                "Bronce": "images/bronce.jpg",
+                "Antimonio": "images/antimonio.jpg"
+            };
+        return rutas[nombre] || "../images/placeholder.jpg";
+    }
+
+    function cerrarSesion() {
+        // Limpiar localStorage
+        localStorage.clear();
+        // Redirigir al index
+        window.location.href = '../index.html';
+    }
+
+    function cargarProductos() {
+        cargarLogo(); // FUNCION CARGAR LOGO
+        const guardados = localStorage.getItem('sasinka_productos_cms');
+        if (guardados) {
+            productos = JSON.parse(guardados);
+        } else {
+            productos = [
+                { id: 1, name: "Aluminio", image: getRutaImagen("Aluminio"), category: "Aluminio" },
+                { id: 2, name: "Acero Inoxidable", image: getRutaImagen("Acero Inoxidable"), category: "Acero Inoxidable" },
+                { id: 3, name: "Cobre", image: getRutaImagen("Cobre"), category: "Cobre" },
+                { id: 4, name: "Plomo", image: getRutaImagen("Plomo"), category: "Plomo" },
+                { id: 5, name: "Cables", image: getRutaImagen("Cables"), category: "Cables" },
+                { id: 6, name: "Caños", image: getRutaImagen("Caños"), category: "Caños" },
+                { id: 7, name: "Chatarra", image: getRutaImagen("Chatarra"), category: "Chatarra" },
+                { id: 8, name: "Máquinas", image: getRutaImagen("Máquinas"), category: "Máquinas" },
+                { id: 9, name: "Hierro", image: getRutaImagen("Hierro"), category: "Hierro" },
+                { id: 10, name: "Cartón", image: getRutaImagen("Cartón"), category: "Cartón" },
+                { id: 11, name: "Bronce", image: getRutaImagen("Bronce"), category: "Bronce" },
+                { id: 12, name: "Antimonio", image: getRutaImagen("Antimonio"), category: "Antimonio" }
+            ];
+            guardarProductos();
+        }
+        renderTabla();
+        sincronizarConIndex();
+    }
+
+    function renderTabla() {
+        const tbody = document.getElementById('tablaProductos');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        productos.forEach(p => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${p.id}</td>
+                <td>${escapeHtml(p.name)}</td>
+                <td><img src="${p.image}" class="img-preview" onerror="this.src='https://via.placeholder.com/50?text=Error'"></td>
+                <td>${escapeHtml(p.category)}</td>
+                <td class="action-buttons">
+                    <button class="btn-warning" onclick="abrirEditar(${p.id})"><i class="fas fa-edit"></i> Editar</button>
+                    <button class="btn-danger" onclick="eliminarProducto(${p.id})"><i class="fas fa-trash"></i> Eliminar</button>
+                </td>
+            `;
+        });
+    }
+
+    function guardarProductos() {
+        localStorage.setItem('sasinka_productos_cms', JSON.stringify(productos));
+        sincronizarConIndex();
+    }
+
+    function sincronizarConIndex() {
+        // Para el index, las imágenes tienen que estar en "cms/images/"
+        const productosParaIndex = productos.map(p => {
+            // Si la imagen ya tiene "cms/", no la duplicamos
+            let imagePath = p.image;
+            if (!imagePath.startsWith('cms/') && !imagePath.startsWith('../')) {
+                imagePath = `cms/${imagePath}`;
+            }
+            return {
+                ...p,
+                image: imagePath
+            };
+        });
+        localStorage.setItem('sasinka_productos', JSON.stringify(productosParaIndex));
+        window.dispatchEvent(new Event('storage'));
+    }
+
+    function agregarProducto() {
+        const nombre = document.getElementById('nuevoNombre').value.trim();
+        let imagen = document.getElementById('nuevaImagen').value.trim();
+        const categoria = document.getElementById('nuevaCategoria').value;
+        
+        if (!nombre) {
+            mostrarToast('Completá el nombre del producto', 'error');
+            return;
+        }
+        
+        if (!imagen) {
+            imagen = getRutaImagen(nombre);
+        }
+        
+        const nuevoId = productos.length > 0 ? Math.max(...productos.map(p => p.id)) + 1 : 1;
+        productos.push({ id: nuevoId, name: nombre, image: imagen, category: categoria });
+        guardarProductos();
+        renderTabla();
+        document.getElementById('nuevoNombre').value = '';
+        document.getElementById('nuevaImagen').value = '';
+        mostrarToast('Producto agregado', 'success');
+    }
+
+    function eliminarProducto(id) {
+        if (confirm('¿Eliminar este producto?')) {
+            productos = productos.filter(p => p.id !== id);
+            guardarProductos();
+            renderTabla();
+            mostrarToast('Producto eliminado', 'success');
+        }
+    }
+
+    function abrirEditar(id) {
+        const prod = productos.find(p => p.id === id);
+        if (!prod) return;
+        document.getElementById('editId').value = prod.id;
+        document.getElementById('editNombre').value = prod.name;
+        document.getElementById('editImagen').value = prod.image;
+        const selectCat = document.getElementById('editCategoria');
+        selectCat.innerHTML = '';
+        const categorias = ['Aluminio','Acero Inoxidable','Cobre','Plomo','Cables','Caños','Chatarra','Máquinas','Hierro','Cartón','Bronce','Antimonio'];
+        categorias.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            if (cat === prod.category) option.selected = true;
+            selectCat.appendChild(option);
+        });
+        document.getElementById('editModal').classList.add('active');
+    }
+
+    function guardarEdicion() {
+        const id = parseInt(document.getElementById('editId').value);
+        const nombre = document.getElementById('editNombre').value.trim();
+        let imagen = document.getElementById('editImagen').value.trim();
+        const categoria = document.getElementById('editCategoria').value;
+        
+        if (!nombre) {
+            mostrarToast('Completá el nombre', 'error');
+            return;
+        }
+        
+        if (!imagen) {
+            imagen = getRutaImagen(nombre);
+        }
+        
+        const index = productos.findIndex(p => p.id === id);
+        if (index !== -1) {
+            productos[index] = { ...productos[index], name: nombre, image: imagen, category: categoria };
+            guardarProductos();
+            renderTabla();
+            cerrarModal();
+            mostrarToast('Producto actualizado', 'success');
+        }
+    }
+
+    function cerrarModal() {
+        document.getElementById('editModal').classList.remove('active');
+    }
+
+    function exportarProductos() {
+        const data = JSON.stringify(productos, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `productos_sasinka_${new Date().toISOString().slice(0,19)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        mostrarToast('Exportado', 'success');
+    }
+
+    function importarProductos() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data)) {
+                        productos = data;
+                        guardarProductos();
+                        renderTabla();
+                        mostrarToast('Importado correctamente', 'success');
+                    } else throw new Error();
+                } catch(err) {
+                    mostrarToast('Archivo inválido', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+
+    function mostrarToast(msg, tipo) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-message';
+        toast.style.background = tipo === 'error' ? '#dc3545' : '#28a745';
+        toast.innerHTML = `<i class="fas ${tipo === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.onclick = function(e) {
+        const modal = document.getElementById('editModal');
+        if (e.target === modal) cerrarModal();
+    };
+
+    // Funciones para manejar el logo
+    function cargarLogo() {
+        const logoGuardado = localStorage.getItem('sasinka_logo_url');
+        const inputLogo = document.getElementById('logoUrl');
+        const preview = document.getElementById('logoPreview');
+        if (logoGuardado) {
+            inputLogo.value = logoGuardado;
+            preview.src = logoGuardado;
+        } else {
+            // Cambiar a la ruta correcta desde la raíz
+            inputLogo.value = 'cms/images/logo.png';
+            preview.src = 'cms/images/logo.png';
+        }
+    }
+
+    function guardarLogo() {
+        let nuevaUrl = document.getElementById('logoUrl').value.trim();
+        if (!nuevaUrl) {
+            mostrarToast('Ingresá una URL válida para el logo', 'error');
+            return;
+        }
+
+        // Normalizar la ruta para que siempre sea desde la raíz
+        // Extraer solo el nombre del archivo
+        const nombreArchivo = nuevaUrl.split('/').pop();
+        nuevaUrl = `cms/images/${nombreArchivo}`;
+        
+        localStorage.setItem('sasinka_logo_url', nuevaUrl);
+        document.getElementById('logoPreview').src = nuevaUrl;
+        window.dispatchEvent(new Event('storage'));
+        mostrarToast('Logo actualizado correctamente', 'success');
+    }
+
+    cargarProductos();
+</script>
+</body>
+</html>
